@@ -1,175 +1,155 @@
-# DualTooth
+# Mluetooth
 
-Play your Windows PC's audio to **two Bluetooth earbuds at the same time**, so two
-people can watch a movie or listen to music together — each with their own earbuds.
+Play your Windows PC's audio to several Bluetooth earbuds at the same time, so two
+people can watch a movie or listen to music together, each with their own earbuds.
 
-Built for the case of a **Realme Buds T300** + **OnePlus Buds 3 Pro** on one laptop,
-but it works with any two output devices.
-
-Windows only. Uses **WASAPI loopback** to capture whatever your PC is playing and
-re-render it to two output devices at once, with an independent **volume** and
-**sync delay** per earbud (the two earbuds have different Bluetooth latency, so you
-nudge one until they line up).
-
----
+Windows only. It captures whatever a chosen device is playing (WASAPI loopback) and
+sends it to every output you switch on, each with its own volume and sync delay. Wired
+and USB outputs work too. Audio is processed locally and never leaves your PC.
 
 ## Quick start
 
-1. **Pair both earbuds** to the laptop in Windows *Settings → Bluetooth & devices*.
-   (See "Can Windows even connect two at once?" below.)
-2. Double-click **`run.bat`** (it installs dependencies the first time, then launches the app).
-   - Or from a terminal: `python dualtooth.py`
-3. In the app:
-   - **Capture source** = what to mirror (see recommended setup below).
-   - **Earbud 1 / Earbud 2** = pick each earbud's output device.
-   - Click **Start**.
-4. If one person hears the audio slightly ahead of the other, drag that earbud's
-   **Sync delay** slider right until they match.
+1. Pair and connect the earbuds in Windows *Settings → Bluetooth & devices*.
+2. With Python installed, open a terminal in this folder and run:
 
-> Just connected an earbud and don't see it in the lists? Click **Refresh**.
-> (Bluetooth device numbers change as devices connect/disconnect.)
+   ```
+   pip install -r requirements.txt
+   python mluetooth.py
+   ```
 
----
+   Optional: `pip install pillow` for the drawn headphone icons.
+3. Choose a **Source**: the device whose audio gets shared (see the recommended setup).
+4. Switch on each earbud you want to play to, using its switch, icon or name.
+5. Press **Start**. If one earbud is ahead of the other, adjust **Sync delay**.
 
-## Recommended setup (best sync control)
+## Recommended setup
 
-For the sync sliders to work for *both* people, the app needs to drive *both*
-earbuds. So don't make an earbud the Windows default — use your laptop speakers (or
-a virtual cable) as the capture source:
+The app can only adjust earbuds it plays to itself. If an earbud is the Windows default
+output, Windows plays to it directly and the app cannot delay it. So use something else
+as the default:
 
-1. Windows *Sound settings* → set **default playback device = your laptop Speakers**.
-2. In DualTooth, set **Capture source = "Speaker (... ) [Loopback]"**.
-3. **Earbud 1 = Realme**, **Earbud 2 = OnePlus** (or whichever you like). Click **Start**.
-4. Mute or turn the laptop speakers down so the room stays quiet.
-   - On most laptops the loopback keeps working even when the speakers are muted —
-     just try it. If muting the speakers also silences the earbuds, use the
-     **VB-CABLE** option below instead.
+1. In Windows *Sound settings*, make your **laptop speakers** the default output.
+2. In Mluetooth, choose the laptop speakers as **Source**.
+3. Switch on both earbuds and press **Start**.
+4. Mute the laptop speakers. On most laptops the earbuds keep playing. If they go silent
+   too, use VB-CABLE instead.
 
-### Most reliable: VB-CABLE (one small free install, nothing plays out loud)
+**With VB-CABLE** (free virtual audio device, nothing plays out loud): install it from
+https://vb-audio.com/Cable/, make **CABLE Input** the Windows default output, and choose
+that cable as the Source.
 
-If the muted-speaker trick doesn't work on your machine:
+## Using the app
 
-1. Install the free **VB-CABLE** virtual audio device: https://vb-audio.com/Cable/
-2. Windows *Sound settings* → default playback = **CABLE Input**.
-3. In DualTooth, **Capture source = "CABLE Input ... [Loopback]"**, then pick your two earbuds.
+- **Cards.** Each output has a card with an on/off switch, **Volume** (0-150%) and
+  **Sync delay** (0-500 ms). The sliders work while playing. Double-click a value to
+  reset it.
+- **All / None** switch every listed output on or off. "All" includes outputs that are
+  not earbuds, such as HDMI.
+- **While playing**, the Source, the switches and the theme button are locked. Press
+  **Stop** to change them.
+- **The Source has no card.** Playing a device back into itself would cause feedback.
+- **?** shows tips. The sun/moon button switches between dark and light.
+- **Settings are remembered**: on/off, volume and delay for each earbud, plus the source
+  and theme.
 
-Now your media plays into the virtual cable (silent), and DualTooth sends it to both
-earbuds — clean, with full sync control and no sound leaking from the laptop.
+### Connecting and disconnecting
 
----
+When nothing is playing, the list updates by itself as devices come and go. Use **↻**
+only if one doesn't show up.
 
-## Syncing the two earbuds
+If an earbud disconnects during playback, the others keep playing and its card is marked
+"Disconnected". When it reconnects, playback restarts briefly to pick it up. If the
+source or all the earbuds disappear, the app stops and says so.
 
-Different earbuds = different Bluetooth delay, so one person may hear the audio a bit
-earlier than the other. To fix:
+## Lining up two earbuds
 
-- Play something with a clear beat.
-- Increase the **Sync delay** on the earbud you hear **FIRST**, until both are aligned.
-- Delay only *adds* latency, so always delay the *earlier* (leading) earbud, never the lagging one.
+Different earbuds have different Bluetooth delay, so one person may hear the audio first.
 
-Volume and sync sliders update **live** while playing — no need to stop.
+1. Play something with a clear beat.
+2. Raise **Sync delay** on the earbud you hear **first** until both match.
 
----
+Delay only adds time, so always adjust the earlier earbud. Once set, the app keeps the
+earbuds from drifting apart, including over a long movie.
 
-## Watching a movie (lip-sync note)
+## Watching movies
 
-Bluetooth itself adds ~150–250 ms of delay, so with **any** Bluetooth solution the
-audio lags the video on screen a little. This is a Bluetooth limitation, not specific
-to this app. Two ways to handle it:
+Bluetooth adds its own delay, often 150-250 ms, so the sound can lag behind the picture.
+The Sync delay sliders align the earbuds with each other, not with the video.
 
-- **VLC / MPV / most players:** nudge the player's own *audio delay* earlier
-  (in VLC, the **J / K** keys) — the app forwards whatever the player outputs, so this
-  shifts both earbuds together back into lip-sync.
-- **Netflix / browser:** no audio-delay control, so expect a small constant lag.
-  Fine for music; noticeable but usually watchable for movies.
+- **VLC, mpv and similar players:** make the audio earlier with the player's own audio
+  delay setting (**J** / **K** in VLC). This shifts all the earbuds together.
+- **Players without that setting**, such as most streaming sites: expect a small, constant
+  lag.
 
-The **Sync delay** sliders are for aligning the *two earbuds with each other*; the
-player's audio-delay is for aligning *audio with the video*.
+## Three or more people
 
----
-
-## Three (or more) people
-
-The app starts with **2 earbuds**; use **+ Add** to add a 3rd or more (up to 6) and
-**✕** to remove one. The catch is Bluetooth, not the app: **three simultaneous
-Bluetooth streams** is heavy for a typical laptop radio — two is already the practical
-edge, and three often stutters.
-
-The reliable way to do three is **2 Bluetooth earbuds + 1 wired output** (USB / 3.5mm
-headphones, or the laptop speakers), because the wired one uses **zero Bluetooth
-bandwidth**. Just add it as another output. To allow more than 6, raise `MAX_OUTPUTS`
-near the top of `run_gui()` in `dualtooth.py`.
-
-## Standalone app (.exe)
-
-A prebuilt **`dist\DualTooth.exe`** is included - a real double-click app that runs
-**without Python installed**. Copy it anywhere and run it.
-
-To rebuild after code changes: double-click **`build_exe.bat`** (installs PyInstaller,
-then builds via `DualTooth.spec`, which bundles the conda Tcl/Tk + libffi DLLs).
-Output: `dist\DualTooth.exe`.
-
-Notes:
-- Self-contained, ~32 MB (bundles Python, numpy, CustomTkinter and Tcl/Tk).
-- First launch may show a Windows SmartScreen warning ("unknown publisher") because
-  the .exe isn't code-signed - click *More info -> Run anyway*. Removing that warning
-  requires a paid code-signing certificate.
-- It still needs both earbuds paired in Windows; packaging doesn't change setup.
-
-## Command line
-
-```
-python dualtooth.py            # launch the GUI
-python dualtooth.py --list     # list all capture/output devices
-python dualtooth.py --selftest # quick internal check (no earbuds needed)
-```
-
----
+The app sets no limit on the number of outputs, but Bluetooth does in practice. Two
+streams is already demanding for many laptop radios, and three often stutters. Two
+Bluetooth earbuds plus one wired output is more reliable, because the wired one uses no
+Bluetooth bandwidth.
 
 ## Troubleshooting
 
-- **Earbud not in the list** → click **Refresh** (reconnect it first if needed).
-- **Audio is mono / sounds bad** → pick the device named like *"Headphones (Stereo)"* or
-  just the earbud name, **not** *"Headset (Hands-Free)"*. Hands-Free is the low-quality
-  call mode. If the earbud is stuck in Hands-Free, close apps using the mic (Zoom/Teams/etc.).
-- **Stuttering / crackling on one or both earbuds** → this is almost always Bluetooth
-  bandwidth. Try: move closer to the laptop, keep both earbuds on the same side as the
-  laptop's BT antenna, disconnect other BT devices, and avoid 2.4 GHz Wi-Fi congestion.
-  Some laptop Bluetooth radios simply can't sustain two high-quality streams at once —
-  see below.
-- **One earbud won't play** → make sure it's actually connected for *media* (A2DP), not
-  only for calls.
+- **Earbud not listed:** check that it is connected in Windows, then press **↻**. If it
+  is selected as the Source, choose a different Source.
+- **Poor, phone-like sound:** the earbud is in call mode. Close apps using its microphone
+  (Zoom, Teams) and avoid any entry marked "(call)". Entries Windows names "Hands-Free"
+  are hidden.
+- **Stuttering or crackling:** usually Bluetooth bandwidth. Move closer to the PC,
+  disconnect other Bluetooth devices, and avoid busy 2.4 GHz Wi-Fi. Some radios cannot
+  sustain two streams; no software setting fixes that.
+- **"Mluetooth is already running":** only one copy can run at a time. Look for the
+  existing window.
+- **Something else went wrong:** see `error.log` in `%APPDATA%\Mluetooth`. Your settings
+  are in `settings.json` in the same folder.
 
----
+**Alternative:** VoiceMeeter (free) can also send one source to several outputs. It is a
+full audio mixer and takes more setup; Mluetooth does just this one job.
 
-## Honest limitations
+## For developers
 
-- **Two streams is demanding on the Bluetooth radio.** Many adapters handle it; some
-  budget/older ones will stutter with two simultaneous high-quality (A2DP) streams.
-  That's a hardware limit no software can fully remove.
-- **Long-session drift.** The two earbuds and the capture device run on slightly
-  different clocks, so over many minutes the sync can drift a touch and you may need to
-  nudge a slider again. (The app self-bounds this to avoid runaway lag.)
-- **Latency is constant, not zero.** A fixed ~60 ms cushion is added for stability, on
-  top of Bluetooth's own delay. Great for shared listening; for the lip-sync angle see above.
+```
+python mluetooth.py --list       # list the available sources
+python mluetooth.py --selftest   # quick engine check, prints OK
+```
 
-### See also
-If you'd rather not run a script, **VoiceMeeter** (free) can also route one source to
-two hardware outputs — but it has no easy per-earbud delay, which is the main reason
-this app exists.
+### How it works
 
----
+Everything is in `mluetooth.py`. `AudioEngine` captures the source and copies the audio
+to one `OutputChannel` per device. Each has a `SyncBuffer` that handles timing:
 
-## How it works
+- **Buffer level.** Each buffer is held at a target: a safety cushion plus the user's sync
+  delay. The cushion starts at 40 ms and grows up to 150 ms if the PC can't keep up. All
+  outputs share it, so growing it never shifts one earbud against another. This is on top
+  of Bluetooth's own delay.
+- **Clock drift.** Every device runs on its own clock. The buffer is steered back to its
+  target by playing 0.1-0.4% faster or slower. Large errors are corrected with a jump.
+- **Sample rates.** Differences, such as a 48 kHz source and a 44.1 kHz earbud, are
+  resampled continuously.
+- **Surround sources.** For stereo outputs, 5.1/7.1 is reduced to front left and right
+  with the centre channel mixed in, so dialogue is kept.
 
-`dualtooth.py` is a single file:
+### Tests
 
-- **`AudioEngine`** opens a WASAPI **loopback** capture stream (callback mode) and one
-  **output** stream per earbud.
-- The capture callback copies each audio block into every earbud's buffer.
-- Each **`OutputChannel`** has its own ring buffer; a per-output delay is realized by
-  inserting silence (to add latency) or dropping samples (to remove it), which is what
-  the **Sync delay** slider drives. Volume is a simple gain on the block.
-- Sample-rate mismatches between the capture device and an earbud are resampled per output.
+```
+python -m pytest tests                # simulated clocks and helpers, no audio hardware (needs pytest)
+python tests/e2e_virtual.py           # engine on real devices, silent
+python tests/e2e_gui.py               # the real window on real devices, silent
+```
 
-No audio ever leaves your machine; everything is local.
+The two `e2e` tests need two virtual output devices, such as Steam Streaming Speakers
+and Steam Streaming Microphone, or VB-CABLE.
+
+### Building an .exe
+
+```
+pip install pyinstaller
+pyinstaller Mluetooth.spec
+```
+
+This creates `dist\Mluetooth.exe`, which runs without Python installed. `*.spec` and
+`dist/` are ignored by git, so a fresh clone has neither. A new spec must build a windowed
+app from `mluetooth.py` and collect all of `customtkinter` and `pyaudiowpatch`.
+
+The .exe is not code-signed, so Windows SmartScreen may warn on first launch. Choose
+*More info → Run anyway*.
